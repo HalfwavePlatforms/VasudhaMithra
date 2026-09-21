@@ -18,6 +18,10 @@ DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DEFAULT_SQLITE_PATH}").str
 if DATABASE_URL.startswith("DATABASE_URL"):
     DATABASE_URL = DATABASE_URL[len("DATABASE_URL"):].lstrip("=:\t ").strip()
 
+# Supabase compatibility: SQLAlchemy requires postgresql:// instead of postgres://
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
 def _init_engine(url: str):
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
     return create_engine(url, connect_args=connect_args)

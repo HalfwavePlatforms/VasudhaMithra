@@ -34,7 +34,7 @@ if allowed_origins_env:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_origin_regex=r"^https?://.*(\.vercel\.app|\.onrender\.com)(:\d+)?$",
+    allow_origin_regex=r"^https?://.*(\.vercel\.app|\.onrender\.com|\.halfwaveplatforms\.com)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
