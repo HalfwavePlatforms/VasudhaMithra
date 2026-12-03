@@ -450,9 +450,9 @@ export default function LoginPage({ onLoginSuccess, apiBase }) {
             </div>
             <div className="leading-tight">
               <div className="font-serif font-bold text-xl tracking-tight text-[var(--color-text-primary)]">
-                Vasudha<span className="text-[var(--color-accent)]">Mithra</span>
+                VASUDHA <span className="text-[var(--color-accent)]">MITHRA</span>
               </div>
-              <div className="text-[11px] text-[var(--color-text-muted)]">भूमि अभिलेख प्रणाली</div>
+              <div className="text-[11px] text-[var(--color-text-muted)]">ವಸುಧಾ ಮಿತ್ರ · Your Land. Your Farm. Your Future.</div>
             </div>
           </div>
 
@@ -461,13 +461,13 @@ export default function LoginPage({ onLoginSuccess, apiBase }) {
             {step === "email" ? (
               <form onSubmit={handleSendCode}>
                 <div className="text-[11px] font-bold tracking-widest text-[var(--color-label-muted)] uppercase mb-3">
-                  UNIFIED RECORDS CONSOLE
+                  VASUDHA MITHRA · AGRICULTURAL INTELLIGENCE
                 </div>
                 <h1 className="font-serif font-bold text-3xl sm:text-4xl text-[var(--color-text-primary)] leading-tight mb-3">
-                  Enter the land intelligence workspace.
+                  Welcome Back
                 </h1>
                 <p className="text-sm text-[var(--color-text-muted)] leading-relaxed mb-8">
-                  Secure access for authorised teams digitizing, verifying and connecting India's land records.
+                  Sign in to access your agricultural intelligence workspace. Access your land records, farm information, crop insights and water-management tools from one place.
                 </p>
 
                 {/* Role Tabs */}
@@ -793,21 +793,21 @@ export default function LoginPage({ onLoginSuccess, apiBase }) {
 
         {/* Top Bar Header */}
         <div className="flex justify-between text-[11px] font-semibold tracking-wider text-white/70 uppercase relative z-10">
-          <span>GOVERNMENT OF KARNATAKA</span>
-          <span>REVENUE DEPARTMENT · DILRMP</span>
+          <span>VASUDHA MITHRA · ವಸುಧಾ ಮಿತ್ರ</span>
+          <span>YOUR LAND. YOUR FARM. YOUR FUTURE.</span>
         </div>
 
         {/* Hero Section */}
         <div className="relative z-10 my-auto py-12">
           <div className="text-xs font-semibold tracking-widest text-[var(--color-sidebar-muted)] uppercase mb-4">
-            LAND INTELLIGENCE · BUILT FOR INDIA
+            CONNECTED AGRICULTURAL INTELLIGENCE
           </div>
           <h2 className="font-serif font-bold text-3xl sm:text-4xl lg:text-5xl leading-tight mb-5 max-w-lg">
             Every parcel has a past.<br />
-            Now it has a <span className="text-[var(--color-sidebar-muted)]">digital future.</span>
+            Now it has a <span className="text-[var(--color-sidebar-muted)]">connected future.</span>
           </h2>
           <p className="text-sm sm:text-base text-white/80 max-w-md leading-relaxed">
-            VasudhaMithra turns historic registers, handwritten notes and cadastral maps into one accurate, traceable record of truth.
+            Vasudha Mithra brings together land identity, soil insights, crop tracking, climate context and transparent shared-water management in one platform.
           </p>
         </div>
 
