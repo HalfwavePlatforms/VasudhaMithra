@@ -229,3 +229,28 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Sleek UI scrollbar for dark sidebar & panels */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(143, 163, 150, 0.35) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(143, 163, 150, 0.35);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(143, 163, 150, 0.6);
+}
+.custom-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
