@@ -80,6 +80,48 @@ export default function NeerNeetiWorkspace({
   const wsRef = useRef(null);
   const reconnectTimerRef = useRef(null);
 
+  const syncedOnceRef = useRef(false);
+
+  const syncVerifiedVasudhaRecords = useCallback(
+    async (tok, currentGid) => {
+      try {
+        const vToken = localStorage.getItem("vasudha_token");
+        const vHeaders = vToken
+          ? { Authorization: `Bearer ${vToken}`, "X-Role": user?.xRole || "admin" }
+          : { "X-Role": user?.xRole || "admin" };
+        const recRes = await fetch(`${apiBase}/records?limit=50`, { headers: vHeaders });
+        if (!recRes.ok) return null;
+        const recData = await recRes.json();
+        const records = (Array.isArray(recData) ? recData : recData.records || []).filter((r) =>
+          ["validated", "verified", "approved"].includes(String(r.status || "").toLowerCase()),
+        );
+        if (records.length === 0) return null;
+
+        const payload = {
+          group_id: currentGid || null,
+          records: records.map((r) => ({
+            record_id: r.record_id || r.id,
+            status: r.status,
+            owner_name: r.fields?.owner_name || "",
+            survey_number: r.fields?.survey_number || "",
+            area_acres:
+              parseFloat(String(r.gis?.area_gis_acres || r.gis?.area_doc_acres || r.fields?.plot_area || "1.0")) || 1.0,
+            geometry: r.gis?.geometry || null,
+          })),
+        };
+        const syncRes = await fetch("/neerneeti-api/groups/sync-vasudha-records", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}` },
+          body: JSON.stringify(payload),
+        });
+        return syncRes.ok ? await syncRes.json() : null;
+      } catch {
+        return null;
+      }
+    },
+    [apiBase, user],
+  );
+
   const loadWorkspace = useCallback(
     async (explicitGid) => {
       setErrMsg(null);
@@ -91,8 +133,19 @@ export default function NeerNeetiWorkspace({
         }
         setToken(tok);
         const headers = { Authorization: `Bearer ${tok}` };
-        const gRes = await fetch("/neerneeti-api/groups", { headers });
+
         let gid = explicitGid || selectedGroupId;
+        if (!syncedOnceRef.current) {
+          syncedOnceRef.current = true;
+          const synced = await syncVerifiedVasudhaRecords(tok, gid);
+          if (synced?.group_id && !gid) {
+            gid = synced.group_id;
+            setSelectedGroupId(gid);
+            localStorage.setItem("nn_selected_group_id", gid);
+          }
+        }
+
+        const gRes = await fetch("/neerneeti-api/groups", { headers });
         if (gRes.ok) {
           const gData = await gRes.json();
           const list = gData.groups || [];
