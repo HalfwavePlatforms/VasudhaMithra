@@ -15,6 +15,8 @@ import CitizenVoiceQueryPage from "./components/CitizenVoiceQueryPage";
 import ProfileCaptureModal from "./components/ProfileCaptureModal";
 import NeerNeetiWorkspace from "./components/NeerNeetiWorkspace";
 import LandingPage from "./components/LandingPage";
+import JoinBorewellPage from "./components/JoinBorewellPage";
+import CommunityBorewellPanel from "./components/CommunityBorewellPanel";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
@@ -105,6 +107,14 @@ export default function App() {
 
   const handleLogin = (userSession) => {
     setUser(userSession);
+    const savedRedirect = sessionStorage.getItem("vasudha_post_login_redirect");
+    if (savedRedirect) {
+      sessionStorage.removeItem("vasudha_post_login_redirect");
+      window.history.pushState({}, "", savedRedirect);
+      setCurrentPath(savedRedirect);
+      setPendingFaceCheck(false);
+      return;
+    }
     const destination = postLoginPath && postLoginPath.startsWith("/app") ? postLoginPath : "/app";
     if (APP_ROUTE_TO_TAB[destination]) {
       setActiveTab(APP_ROUTE_TO_TAB[destination]);
@@ -181,6 +191,12 @@ export default function App() {
   // Public read-only verification route for citizens, banks & buyers (no login required)
   if (currentPath.startsWith("/verify")) {
     return <PublicVerifyPage apiBase={API_BASE} />;
+  }
+
+  // Borewell invitation route (/join-borewell/<token>) — supports unauthenticated preview & authenticated join
+  if (currentPath.startsWith("/join-borewell/")) {
+    const inviteToken = currentPath.replace("/join-borewell/", "").split("/")[0].split("?")[0];
+    return <JoinBorewellPage inviteToken={inviteToken} user={user} onNavigate={navigateTo} />;
   }
 
   // Public Vasudha Mithra landing page at /
@@ -330,6 +346,10 @@ export default function App() {
           {["water_management", "water_map", "sabha_mode", "water_ledger", "soil_assist"].includes(
             activeTab
           ) && <NeerNeetiWorkspace section={activeTab} apiBase={API_BASE} />}
+
+          {["borewell_groups", "borewell_invites", "borewell_activity"].includes(activeTab) && (
+            <CommunityBorewellPanel user={user} section={activeTab} onNavigate={navigateTo} />
+          )}
         </main>
       </div>
 
