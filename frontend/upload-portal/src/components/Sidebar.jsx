@@ -15,6 +15,8 @@ import {
   Sprout,
   Link2,
   Activity,
+  CloudRain,
+  Headphones,
   X,
 } from "lucide-react";
 
@@ -108,6 +110,16 @@ export default function Sidebar({
           label: "Soil Intelligence (Mrida)",
           icon: Sprout,
         },
+        {
+          id: "crops_fasal",
+          label: "Crop Intelligence (Fasal)",
+          icon: Sprout,
+        },
+        {
+          id: "weather_ritu",
+          label: "Weather & Climate (Ritu)",
+          icon: CloudRain,
+        },
       ],
     },
     {
@@ -135,6 +147,11 @@ export default function Sidebar({
     {
       group: t("sidebar.publicServices"),
       items: [
+        {
+          id: "sahay_services",
+          label: "Farmer Services (Sahay)",
+          icon: Headphones,
+        },
         {
           id: "citizen_voice",
           label: t("sidebar.citizenVoice"),
