@@ -59,21 +59,30 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
 
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
+  const overlayLayerRef = useRef(null);
+  const lastPlanPostRef = useRef(0);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
+  const loadAll = useCallback(async ({ skipPlanPost = false } = {}) => {
+    setLoading((prev) => (plan ? prev : true));
     try {
+      const planPromise = skipPlanPost
+        ? Promise.resolve(null)
+        : (() => {
+            lastPlanPostRef.current = Date.now();
+            return fetch("/neerneeti-api/plan", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ledger_days: 14 }),
+            });
+          })();
+
       const [pRes, mRes, lRes, pbRes] = await Promise.all([
-        fetch("/neerneeti-api/plan", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ledger_days: 14 }),
-        }),
+        planPromise,
         fetch("/neerneeti-api/map"),
         fetch("/neerneeti-api/ledger?days=14"),
         fetch("/neerneeti-api/passbook/verify"),
       ]);
-      if (pRes.ok) {
+      if (pRes && pRes.ok) {
         setPlan(await pRes.json());
         setScenario("normal");
       }
@@ -118,7 +127,9 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
         try {
           const evt = JSON.parse(ev.data);
           if (evt.event_type && evt.event_type !== "hello") {
-            loadAll();
+            // Avoid infinite loop if this client just posted /plan within the last 2s
+            if (Date.now() - lastPlanPostRef.current < 2000) return;
+            loadAll({ skipPlanPost: true });
           }
         } catch {}
       };
@@ -135,23 +146,50 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
       .catch(() => {});
   }, [section, soilPlotId]);
 
-  // Jala-Naksha Leaflet Map
+  // Jala-Naksha Leaflet Map — initialize once when mapData is ready (no flicker)
   useEffect(() => {
     if (section !== "water_map" || !mapData || !mapContainerRef.current) return;
+    if (!mapInstanceRef.current) {
+      const map = L.map(mapContainerRef.current, {
+        center: [mapData.borewell.lat, mapData.borewell.lng],
+        zoom: 16,
+      });
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors",
+        maxZoom: 19,
+      }).addTo(map);
+      overlayLayerRef.current = L.layerGroup().addTo(map);
+      if (mapData.bounds) {
+        map.fitBounds(mapData.bounds, { padding: [24, 24] });
+      }
+      mapInstanceRef.current = map;
+    }
+  }, [section, mapData]);
+
+  useEffect(() => {
+    if (section === "water_map") return;
     if (mapInstanceRef.current) {
       mapInstanceRef.current.remove();
       mapInstanceRef.current = null;
+      overlayLayerRef.current = null;
     }
-    const map = L.map(mapContainerRef.current, {
-      center: [mapData.borewell.lat, mapData.borewell.lng],
-      zoom: 16,
-    });
-    mapInstanceRef.current = map;
+  }, [section]);
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap contributors",
-      maxZoom: 19,
-    }).addTo(map);
+  useEffect(() => {
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        overlayLayerRef.current = null;
+      }
+    };
+  }, []);
+
+  // Update Jala-Naksha vector overlays smoothly without recreating the map
+  useEffect(() => {
+    if (section !== "water_map" || !mapData || !overlayLayerRef.current) return;
+    const layer = overlayLayerRef.current;
+    layer.clearLayers();
 
     const bwIcon = L.divIcon({
       html: `<div style="background:#1D8374;color:#fff;border:2px solid #fff;border-radius:999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 2px 6px rgba(0,0,0,0.3)">💧</div>`,
@@ -161,7 +199,7 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
     });
     L.marker([mapData.borewell.lat, mapData.borewell.lng], { icon: bwIcon })
       .bindTooltip(`Shared Borewell (${mapData.borewell.label})`)
-      .addTo(map);
+      .addTo(layer);
 
     const planById = new Map((plan?.plots || []).map((p) => [p.id, p]));
     mapData.plots.forEach((p) => {
@@ -178,7 +216,7 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
           fillOpacity: isReceiving ? 0.65 : 0.4,
         })
           .bindTooltip(`${p.id} · ${p.farmer} (${p.area_acre} ac, ${p.distance_m ?? "—"} m)`)
-          .addTo(map);
+          .addTo(layer);
       }
       if (p.centroid) {
         L.polyline(
@@ -191,17 +229,9 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
             weight: isReceiving ? 4 : 2,
             dashArray: isReceiving ? "10 6" : "4 6",
           },
-        ).addTo(map);
+        ).addTo(layer);
       }
     });
-
-    if (mapData.bounds) {
-      map.fitBounds(mapData.bounds, { padding: [24, 24] });
-    }
-    return () => {
-      map.remove();
-      mapInstanceRef.current = null;
-    };
   }, [section, mapData, plan, sliderMin]);
 
   const handleScenario = async (sc) => {
