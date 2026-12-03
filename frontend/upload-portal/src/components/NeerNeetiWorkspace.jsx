@@ -105,7 +105,9 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
         const data = await res.json();
         const list = Array.isArray(data) ? data : data.records || [];
         setVmRecords(list);
-        if (list.length > 0 && !selectedVmId) setSelectedVmId(list[0].id);
+        if (list.length > 0 && !selectedVmId) {
+          setSelectedVmId(list[0].record_id || list[0].id || "");
+        }
       }
     } catch {}
   }, [apiBase, selectedVmId]);
@@ -297,10 +299,11 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
   };
 
   const handleOnboardFromVasudha = async () => {
-    const rec = vmRecords.find((r) => r.id === selectedVmId);
+    const rec = vmRecords.find((r) => (r.record_id || r.id) === selectedVmId);
     if (!rec) return;
+    const recId = rec.record_id || rec.id || "";
     const fields = rec.fields || {};
-    const owner = fields.owner_name || `Landholder ${rec.survey_number || rec.id.slice(0, 6)}`;
+    const owner = fields.owner_name || `Landholder ${fields.survey_number || rec.survey_number || recId.slice(0, 6)}`;
     const areaNum = parseFloat(String(fields.plot_area || rec.area_acres || "1.2")) || 1.2;
     const res = await fetch("/neerneeti-api/plots", {
       method: "POST",
@@ -313,7 +316,7 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
         area_acre: Math.max(0.2, Math.min(20, areaNum)),
         conveyance_type: "channel",
         geometry: null,
-        notes: `Imported from VasudhaMithra Record ${rec.id} (Survey ${fields.survey_number || "N/A"})`,
+        notes: `Imported from VasudhaMithra Record ${recId} (Survey ${fields.survey_number || "N/A"})`,
       }),
     });
     if (res.ok) {
@@ -466,11 +469,14 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
                   {vmRecords.length === 0 ? (
                     <option value="">No VasudhaMithra records yet</option>
                   ) : (
-                    vmRecords.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.fields?.survey_number || r.id.slice(0, 8)} · {r.fields?.owner_name || "Owner"} ({r.status})
-                      </option>
-                    ))
+                    vmRecords.map((r, idx) => {
+                      const recId = r.record_id || r.id || `rec-${idx}`;
+                      return (
+                        <option key={recId} value={recId}>
+                          {r.fields?.survey_number || recId.slice(0, 8)} · {r.fields?.owner_name || "Owner"} ({r.status || "pending"})
+                        </option>
+                      );
+                    })
                   )}
                 </select>
                 <select
