@@ -345,7 +345,14 @@ export default function App() {
 
           {["water_management", "water_map", "sabha_mode", "water_ledger", "soil_assist"].includes(
             activeTab
-          ) && <NeerNeetiWorkspace section={activeTab} apiBase={API_BASE} />}
+          ) && (
+            <NeerNeetiWorkspace
+              section={activeTab}
+              apiBase={API_BASE}
+              user={user}
+              onOpenGroups={() => setActiveTab("borewell_groups")}
+            />
+          )}
 
           {["borewell_groups", "borewell_invites", "borewell_activity"].includes(activeTab) && (
             <CommunityBorewellPanel user={user} section={activeTab} onNavigate={navigateTo} />
