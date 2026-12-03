@@ -13,6 +13,8 @@ import {
   Users,
   BookOpen,
   Sprout,
+  Link2,
+  Activity,
   X,
 } from "lucide-react";
 
@@ -105,6 +107,28 @@ export default function Sidebar({
           id: "soil_assist",
           label: "Soil Intelligence (Mrida)",
           icon: Sprout,
+        },
+      ],
+    },
+    {
+      group: "COMMUNITY",
+      items: [
+        {
+          id: "borewell_groups",
+          label: "My Borewell Groups",
+          icon: Users,
+          badge: "Network",
+          badgeColor: "bg-[#1E5631] text-white",
+        },
+        {
+          id: "borewell_invites",
+          label: "Invitations",
+          icon: Link2,
+        },
+        {
+          id: "borewell_activity",
+          label: "Group Activity",
+          icon: Activity,
         },
       ],
     },
