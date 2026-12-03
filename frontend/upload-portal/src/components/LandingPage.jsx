@@ -83,38 +83,38 @@ const MODULE_CARDS = [
 const WHY_CARDS = [
   {
     icon: MapPin,
-    title: "Bhoomi — Digital Land Identity",
-    body: "Connect farmer profiles, land documents and mapped agricultural parcels in one verifiable record.",
+    title: "Connected Land Intelligence",
+    body: "Connect farmer profiles, land documents and mapped agricultural parcels in one verifiable record (Bhoomi).",
   },
   {
     icon: Layers,
-    title: "Mrida — Soil Intelligence",
-    body: "Bring together soil tests, field observations and soil-condition information without guesswork.",
-  },
-  {
-    icon: Sprout,
-    title: "Fasal — Crop Intelligence",
-    body: "Track crops, growth stages and agricultural water requirements across the season.",
+    title: "Farmer-Centred Decisions",
+    body: "Bring together soil tests, field observations and farmer-confirmed conditions without guesswork (Mrida).",
   },
   {
     icon: Droplets,
-    title: "NeerNeeti — Water Intelligence",
-    body: "Generate transparent irrigation schedules for farmers sharing limited borewell or canal water.",
+    title: "Explainable Water Allocation",
+    body: "Generate transparent irrigation schedules for farmers sharing limited borewell or canal water (NeerNeeti).",
+  },
+  {
+    icon: Sprout,
+    title: "Integrated Crop and Soil Information",
+    body: "Track crops, growth stages and agricultural water requirements across the season (Fasal).",
   },
   {
     icon: CloudRain,
-    title: "Ritu — Climate Intelligence",
-    body: "Use rainfall and weather context to support timely farm and irrigation decisions.",
+    title: "Climate-Aware Planning",
+    body: "Use rainfall and weather context to support timely farm and irrigation decisions (Ritu).",
   },
   {
     icon: Headphones,
-    title: "Sahay — Farmer Assistance",
-    body: "Access agricultural information, verification passbooks, voice queries and multilingual support.",
+    title: "Transparent and Traceable Records",
+    body: "Access agricultural information, verification passbooks, voice queries and multilingual support (Sahay).",
   },
 ];
 
 const TRUST_ITEMS = [
-  { icon: FileCheck2, label: "Land Verification" },
+  { icon: FileCheck2, label: "Digital Land Identity" },
   { icon: Compass, label: "GIS Intelligence" },
   { icon: Layers, label: "Soil Insights" },
   { icon: Sprout, label: "Crop Intelligence" },
@@ -549,7 +549,7 @@ export default function LandingPage({ onNavigate, user }) {
             {[
               { value: "6", label: "Connected Intelligence Modules" },
               { value: "1", label: "Unified Farmer and Land Identity" },
-              { value: "1", label: "Shared Agricultural Decision Platform" },
+              { value: "1", label: "Connected Agricultural Platform" },
               { value: "Offline-First", label: "Core Workflows" },
             ].map((item) => (
               <div
@@ -609,7 +609,8 @@ export default function LandingPage({ onNavigate, user }) {
                 One Platform. Six Agricultural Intelligence Modules.
               </h2>
               <p className="mt-3 text-base text-[#4A5D52]">
-                Every module connects to the same verified land parcel and farmer identity.
+                Every module contributes to a connected understanding of the farmer, the land and
+                the resources needed to cultivate it.
               </p>
             </div>
 
@@ -669,6 +670,11 @@ export default function LandingPage({ onNavigate, user }) {
         {/* SECTION 8 — FARM JOURNEY / EXPLORE OUR FIELDS */}
         <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white">
           <div className="max-w-7xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <h2 className="font-serif font-bold text-3xl sm:text-4xl text-[#16241F]">
+                Understand Your Land. Make Better Farm Decisions.
+              </h2>
+            </div>
             <div className="rounded-3xl overflow-hidden shadow-md border border-[#E6ECE8] h-64 sm:h-80 lg:h-[420px] bg-[#E8F0EA]">
               <img
                 src="/images/landing/aerial-fields.jpg"
@@ -684,8 +690,7 @@ export default function LandingPage({ onNavigate, user }) {
                   Explore Your Land
                 </h3>
                 <p className="text-sm text-[#4A5D52] leading-relaxed">
-                  Understand your parcel boundaries, area and location through digital land
-                  intelligence.
+                  View parcel information, boundaries, area and land-document history.
                 </p>
               </div>
               <div>
@@ -693,7 +698,7 @@ export default function LandingPage({ onNavigate, user }) {
                   Understand Your Farm
                 </h3>
                 <p className="text-sm text-[#4A5D52] leading-relaxed">
-                  Bring crop profiles, soil observations and weather context together.
+                  Bring soil observations, crop profiles and growth-stage information together.
                 </p>
               </div>
               <div>
@@ -701,8 +706,8 @@ export default function LandingPage({ onNavigate, user }) {
                   Manage Shared Water
                 </h3>
                 <p className="text-sm text-[#4A5D52] leading-relaxed">
-                  Use NeerNeeti to generate transparent allocation recommendations for shared water
-                  sources.
+                  Generate transparent irrigation recommendations for farmers sharing limited water
+                  resources.
                 </p>
               </div>
             </div>
@@ -766,7 +771,7 @@ export default function LandingPage({ onNavigate, user }) {
                 Illustrative Farmer Scenarios
               </span>
               <h2 className="font-serif font-bold text-3xl sm:text-4xl text-[#16241F]">
-                What Better Farming Could Look Like
+                Designed Around Real Agricultural Challenges
               </h2>
               <p className="mt-3 text-sm sm:text-base text-[#4A5D52]">
                 Representative workflows showing how farmers, surveyors and village groups use
