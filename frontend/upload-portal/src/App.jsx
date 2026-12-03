@@ -13,6 +13,7 @@ import LoginPage from "./components/LoginPage";
 import PublicVerifyPage from "./components/PublicVerifyPage";
 import CitizenVoiceQueryPage from "./components/CitizenVoiceQueryPage";
 import ProfileCaptureModal from "./components/ProfileCaptureModal";
+import NeerNeetiWorkspace from "./components/NeerNeetiWorkspace";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
@@ -262,6 +263,10 @@ export default function App() {
           {activeTab === "citizen_voice" && (
             <CitizenVoiceQueryPage apiBase={API_BASE} isEmbedded={true} />
           )}
+
+          {["water_management", "water_map", "sabha_mode", "water_ledger", "soil_assist"].includes(
+            activeTab
+          ) && <NeerNeetiWorkspace section={activeTab} apiBase={API_BASE} />}
         </main>
       </div>
 

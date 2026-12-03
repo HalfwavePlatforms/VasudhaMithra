@@ -9,6 +9,10 @@ import {
   Clock,
   BarChart2,
   Mic,
+  Droplets,
+  Users,
+  BookOpen,
+  Sprout,
   X,
 } from "lucide-react";
 
@@ -69,6 +73,38 @@ export default function Sidebar({
           id: "audit_trail",
           label: t("sidebar.auditTrail"),
           icon: Clock,
+        },
+      ],
+    },
+    {
+      group: "Water & Farm (NeerNeeti)",
+      items: [
+        {
+          id: "water_management",
+          label: "Water Allocation Plan",
+          icon: Droplets,
+          badge: "Live",
+          badgeColor: "bg-[var(--color-success)] text-white",
+        },
+        {
+          id: "water_map",
+          label: "Jala-Naksha Map",
+          icon: MapPin,
+        },
+        {
+          id: "sabha_mode",
+          label: "Sabha Mode & Vote",
+          icon: Users,
+        },
+        {
+          id: "water_ledger",
+          label: "FairShare Ledger",
+          icon: BookOpen,
+        },
+        {
+          id: "soil_assist",
+          label: "Soil & Photo Assist",
+          icon: Sprout,
         },
       ],
     },
