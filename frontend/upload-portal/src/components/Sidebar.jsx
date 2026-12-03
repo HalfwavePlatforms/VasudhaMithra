@@ -77,11 +77,11 @@ export default function Sidebar({
       ],
     },
     {
-      group: "Water & Farm (NeerNeeti)",
+      group: "Water & Soil (NeerNeeti · Mrida)",
       items: [
         {
           id: "water_management",
-          label: "Water Allocation Plan",
+          label: "Water Management (NeerNeeti)",
           icon: Droplets,
           badge: "Live",
           badgeColor: "bg-[var(--color-success)] text-white",
@@ -103,7 +103,7 @@ export default function Sidebar({
         },
         {
           id: "soil_assist",
-          label: "Soil & Photo Assist",
+          label: "Soil Intelligence (Mrida)",
           icon: Sprout,
         },
       ],
