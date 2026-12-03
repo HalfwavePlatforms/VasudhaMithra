@@ -378,15 +378,20 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-label-muted)]">
-            NEERNEETI · WATER &amp; AGRI INTELLIGENCE
+            VASUDHA MITHRA · {section === "soil_assist" ? "MRIDA SOIL INTELLIGENCE" : "NEERNEETI WATER INTELLIGENCE"}
           </span>
           <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--color-text-primary)]">
-            {section === "water_management" && "Shared Borewell Water Allocation"}
+            {section === "water_management" && "NeerNeeti — Fair and Intelligent Water Management"}
             {section === "water_map" && "Jala-Naksha GIS Water Map"}
             {section === "sabha_mode" && "Sabha Mode — Group Decision & Voting"}
             {section === "water_ledger" && "FairShare Ledger & SHA-256 Passbook"}
-            {section === "soil_assist" && "Mrida — Soil & Photo Assist"}
+            {section === "soil_assist" && "Mrida — Understand Your Soil"}
           </h1>
+          <p className="text-xs text-[var(--color-text-muted)] mt-1">
+            {section === "soil_assist"
+              ? "Bring together soil test information, soil characteristics and farmer observations to better understand field conditions."
+              : "NeerNeeti recommends. The farmer group decides. It does not control pumps."}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-1 text-xs font-semibold">
@@ -804,10 +809,10 @@ export default function NeerNeetiWorkspace({ section = "water_management", apiBa
 
           <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-5 space-y-3">
             <h3 className="font-serif text-lg font-bold flex items-center gap-2">
-              <Camera className="w-4 h-4" /> Soil Photo Assist (Experimental)
+              <Camera className="w-4 h-4" /> Experimental Visual Soil Assessment
             </h3>
             <p className="text-xs text-[var(--color-text-muted)]">
-              Calibrate Dry &amp; Wet reference photos per plot; EXIF location is stripped locally.
+              Photograph-based soil assessment is an indicative feature and does not replace laboratory testing or calibrated moisture measurements. Calibrate Dry &amp; Wet reference photos per plot; EXIF location is stripped locally.
             </p>
             <div className="text-xs font-semibold">
               Calibration Status:{" "}
