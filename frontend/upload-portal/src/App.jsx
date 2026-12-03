@@ -17,6 +17,7 @@ import NeerNeetiWorkspace from "./components/NeerNeetiWorkspace";
 import LandingPage from "./components/LandingPage";
 import JoinBorewellPage from "./components/JoinBorewellPage";
 import CommunityBorewellPanel from "./components/CommunityBorewellPanel";
+import AgriIntelligencePanel from "./components/AgriIntelligencePanel";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
@@ -356,6 +357,14 @@ export default function App() {
 
           {["borewell_groups", "borewell_invites", "borewell_activity"].includes(activeTab) && (
             <CommunityBorewellPanel user={user} section={activeTab} onNavigate={navigateTo} />
+          )}
+
+          {["crops_fasal", "weather_ritu", "sahay_services"].includes(activeTab) && (
+            <AgriIntelligencePanel
+              user={user}
+              section={activeTab}
+              onOpenVoice={() => setActiveTab("citizen_voice")}
+            />
           )}
         </main>
       </div>
