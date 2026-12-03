@@ -14,8 +14,24 @@ import PublicVerifyPage from "./components/PublicVerifyPage";
 import CitizenVoiceQueryPage from "./components/CitizenVoiceQueryPage";
 import ProfileCaptureModal from "./components/ProfileCaptureModal";
 import NeerNeetiWorkspace from "./components/NeerNeetiWorkspace";
+import LandingPage from "./components/LandingPage";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+
+const APP_ROUTE_TO_TAB = {
+  "/app": "command_centre",
+  "/app/land": "land_records",
+  "/app/soil": "soil_assist",
+  "/app/crops": "water_management",
+  "/app/water": "water_management",
+  "/app/climate": "water_management",
+  "/app/services": "citizen_voice",
+};
+
+function getInitialPath() {
+  if (typeof window === "undefined") return "/";
+  return window.location.pathname || "/";
+}
 
 export default function App() {
   const { t } = useTranslation();
@@ -29,19 +45,57 @@ export default function App() {
     }
   });
 
+  const [currentPath, setCurrentPath] = useState(getInitialPath);
+  const [postLoginPath, setPostLoginPath] = useState(() => {
+    const p = getInitialPath();
+    return p.startsWith("/app") ? p : "/app";
+  });
+
   const [showCaptureModal, setShowCaptureModal] = useState(false);
   const [pendingFaceCheck, setPendingFaceCheck] = useState(false);
 
   const [activeTab, setActiveTab] = useState(() => {
+    const p = getInitialPath();
+    if (APP_ROUTE_TO_TAB[p]) return APP_ROUTE_TO_TAB[p];
     try {
       const params = new URLSearchParams(window.location.search);
       const tab = params.get("tab");
-      if (tab && ["command_centre", "document_intake", "verification_desk", "land_records", "gis_parcels", "audit_trail", "analytics"].includes(tab)) {
+      if (tab && ["command_centre", "document_intake", "verification_desk", "land_records", "gis_parcels", "audit_trail", "analytics", "water_management", "water_map", "sabha_mode", "water_ledger", "soil_assist", "citizen_voice"].includes(tab)) {
         return tab;
       }
     } catch {}
     return "command_centre";
   });
+
+  const navigateTo = (path) => {
+    const target = path || "/";
+    if (target.startsWith("/app") && !user) {
+      setPostLoginPath(target);
+      window.history.pushState({}, "", "/login");
+      setCurrentPath("/login");
+      return;
+    }
+    if (APP_ROUTE_TO_TAB[target]) {
+      setActiveTab(APP_ROUTE_TO_TAB[target]);
+    }
+    if (window.location.pathname !== target) {
+      window.history.pushState({}, "", target);
+    }
+    setCurrentPath(target);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      const p = window.location.pathname || "/";
+      setCurrentPath(p);
+      if (APP_ROUTE_TO_TAB[p]) {
+        setActiveTab(APP_ROUTE_TO_TAB[p]);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
   const [selectedRecordId, setSelectedRecordId] = useState(null);
   const [stats, setStats] = useState(null);
   const [auditLogs, setAuditLogs] = useState([]);
@@ -51,6 +105,12 @@ export default function App() {
 
   const handleLogin = (userSession) => {
     setUser(userSession);
+    const destination = postLoginPath && postLoginPath.startsWith("/app") ? postLoginPath : "/app";
+    if (APP_ROUTE_TO_TAB[destination]) {
+      setActiveTab(APP_ROUTE_TO_TAB[destination]);
+    }
+    window.history.pushState({}, "", destination);
+    setCurrentPath(destination);
     // After person logs in, immediately take them to the face check page
     setPendingFaceCheck(true);
   };
@@ -61,6 +121,8 @@ export default function App() {
     setUser(null);
     setShowCaptureModal(false);
     setPendingFaceCheck(false);
+    window.history.pushState({}, "", "/");
+    setCurrentPath("/");
   };
 
   const handlePhotoCaptured = (pictureUrl) => {
@@ -112,17 +174,18 @@ export default function App() {
   }, [activeTab, user]);
 
   // Standalone Citizen Voice Query route (/ask or /voice)
-  const isVoiceQueryRoute =
-    typeof window !== "undefined" &&
-    (window.location.pathname.startsWith("/ask") || window.location.pathname.startsWith("/voice"));
-  if (isVoiceQueryRoute) {
+  if (currentPath.startsWith("/ask") || currentPath.startsWith("/voice")) {
     return <CitizenVoiceQueryPage apiBase={API_BASE} />;
   }
 
   // Public read-only verification route for citizens, banks & buyers (no login required)
-  const isVerifyRoute = typeof window !== "undefined" && window.location.pathname.startsWith("/verify");
-  if (isVerifyRoute) {
+  if (currentPath.startsWith("/verify")) {
     return <PublicVerifyPage apiBase={API_BASE} />;
+  }
+
+  // Public Vasudha Mithra landing page at /
+  if (currentPath === "/" || currentPath === "") {
+    return <LandingPage onNavigate={navigateTo} user={user} />;
   }
 
   if (!user) {
