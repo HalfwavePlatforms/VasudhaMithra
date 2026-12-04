@@ -576,6 +576,26 @@ export default function NeerNeetiWorkspace({
     if (res.ok) setPhotoResult(await res.json());
   };
 
+  const handleSeedDemo = async () => {
+    setErrMsg(null);
+    const tok = token || (await ensureNeerNeetiToken(user));
+    if (!tok) return;
+    const res = await fetch("/neerneeti-api/groups/seed-demo", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${tok}` },
+    });
+    if (res.ok) {
+      const det = await res.json();
+      setSelectedGroupId(det.group.id);
+      localStorage.setItem("nn_selected_group_id", det.group.id);
+      setDetail(det);
+      setMsg("Loaded synthetic Demo Borewell Group with 3 mapped parcels, water allocation, Sabha, and soil data.");
+      await loadWorkspace(det.group.id);
+    } else {
+      setErrMsg("Could not load demo borewell group.");
+    }
+  };
+
   if (loading) {
     return <div className="p-8 text-sm text-[var(--color-text-muted)]">Loading real group records…</div>;
   }
@@ -648,15 +668,24 @@ export default function NeerNeetiWorkspace({
             Create a borewell-sharing group or join an existing one using an invitation link. Real farmer parcels,
             allocations, maps, Sabha votes, and soil records will appear here once connected.
           </p>
-          {onOpenGroups && (
+          <div className="flex flex-wrap justify-center gap-3">
+            {onOpenGroups && (
+              <button
+                type="button"
+                onClick={onOpenGroups}
+                className="px-5 py-2.5 rounded-full bg-[#1E5631] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <Plus className="w-4 h-4" /> Go to My Borewell Groups
+              </button>
+            )}
             <button
               type="button"
-              onClick={onOpenGroups}
-              className="px-5 py-2.5 rounded-full bg-[#1E5631] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              onClick={handleSeedDemo}
+              className="px-5 py-2.5 rounded-full border border-[#1E5631] text-[#1E5631] bg-white hover:bg-[#EDF5EF] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
             >
-              <Plus className="w-4 h-4" /> Go to My Borewell Groups
+              Load Demo Borewell Group (Maps, Water, Sabha, Soil)
             </button>
-          )}
+          </div>
         </div>
       ) : (
         <>
