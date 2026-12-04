@@ -1,5 +1,18 @@
-# 🌾 VasudhaMithra (वसुधामित्र)
-### Intelligent Multilingual Land Record Digitization, Fraud Prevention & Spatial Cadastral Platform
+# 🌾 VasudhaMithra (ವಸುಧಾ ಮಿತ್ರ)
+### Unified Agricultural Intelligence & Land Governance Platform
+**Your Land. Your Farm. Your Future.** · Built by **Team Halfwave**  
+*Connecting Bhoomi (Land & GIS), Mrida (Soil), Fasal (Crops), NeerNeeti (Shared Water), Ritu (Climate), and Sahay (Farmer Services).*
+
+```mermaid
+flowchart LR
+    LP["Landing Page (/)"] --> AUTH["SIH Login (/login)"]
+    AUTH --> BHOOMI["Bhoomi · OCR + Verification + GIS"]
+    BHOOMI -->|"Auto-Sync Validated Parcels"| NN["NeerNeeti · Borewell Groups & OR-Tools"]
+    NN --> MAP["Jala-Naksha GIS Map"]
+    NN --> SABHA["Sabha Quorum & FairShare Ledger"]
+    BHOOMI --> MRIDA["Mrida (Soil) · Fasal (Crops) · Ritu (Climate) · Sahay (Services)"]
+```
+
 **Smart India Hackathon (SIH) — Problem Statement ID: SIH26018**  
 *Aligned with the Digital India Land Records Modernization Programme (DILRMP), Department of Land Resources (DoLR), Ministry of Rural Development, Govt. of India.*
 
