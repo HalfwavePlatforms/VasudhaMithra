@@ -126,13 +126,25 @@ export default function NeerNeetiWorkspace({
     async (explicitGid) => {
       setErrMsg(null);
       try {
-        const tok = await ensureNeerNeetiToken(user);
+        let tok = await ensureNeerNeetiToken(user);
         if (!tok) {
           setLoading(false);
           return;
         }
+        let headers = { Authorization: `Bearer ${tok}` };
+
+        let gRes = await fetch("/neerneeti-api/groups", { headers });
+        if (gRes.status === 401) {
+          localStorage.removeItem("neerneeti_token");
+          tok = await ensureNeerNeetiToken(user);
+          if (!tok) {
+            setLoading(false);
+            return;
+          }
+          headers = { Authorization: `Bearer ${tok}` };
+          gRes = await fetch("/neerneeti-api/groups", { headers });
+        }
         setToken(tok);
-        const headers = { Authorization: `Bearer ${tok}` };
 
         let gid = explicitGid || selectedGroupId;
         if (!syncedOnceRef.current) {
@@ -143,9 +155,8 @@ export default function NeerNeetiWorkspace({
             setSelectedGroupId(gid);
             localStorage.setItem("nn_selected_group_id", gid);
           }
+          gRes = await fetch("/neerneeti-api/groups", { headers });
         }
-
-        const gRes = await fetch("/neerneeti-api/groups", { headers });
         if (gRes.ok) {
           const gData = await gRes.json();
           const list = gData.groups || [];
@@ -578,12 +589,23 @@ export default function NeerNeetiWorkspace({
 
   const handleSeedDemo = async () => {
     setErrMsg(null);
-    const tok = token || (await ensureNeerNeetiToken(user));
+    let tok = token || (await ensureNeerNeetiToken(user));
     if (!tok) return;
-    const res = await fetch("/neerneeti-api/groups/seed-demo", {
+    let res = await fetch("/neerneeti-api/groups/seed-demo", {
       method: "POST",
       headers: { Authorization: `Bearer ${tok}` },
     });
+    if (res.status === 401) {
+      localStorage.removeItem("neerneeti_token");
+      tok = await ensureNeerNeetiToken(user);
+      if (tok) {
+        setToken(tok);
+        res = await fetch("/neerneeti-api/groups/seed-demo", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${tok}` },
+        });
+      }
+    }
     if (res.ok) {
       const det = await res.json();
       setSelectedGroupId(det.group.id);
@@ -592,7 +614,8 @@ export default function NeerNeetiWorkspace({
       setMsg("Loaded synthetic Demo Borewell Group with 3 mapped parcels, water allocation, Sabha, and soil data.");
       await loadWorkspace(det.group.id);
     } else {
-      setErrMsg("Could not load demo borewell group.");
+      const err = await res.json().catch(() => ({}));
+      setErrMsg(err.detail || "Could not load demo borewell group.");
     }
   };
 
